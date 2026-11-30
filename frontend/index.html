@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Task Manager : organisez vos tâches simplement." />
+    <title>Task Manager</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">✓</span>
+          <div>
+            <h1>Task Manager</h1>
+            <p>Organisez vos tâches, simplement.</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button id="theme-toggle" class="icon-btn" type="button" aria-label="Changer de thème" title="Changer de thème">🌙</button>
+          <button id="new-task" class="btn btn-primary" type="button">＋ Nouvelle tâche</button>
+        </div>
+      </header>
+
+      <main>
+        <section class="stats" aria-label="Statistiques des tâches">
+          <article class="stat-card"><span class="stat-label">Total</span><strong id="stat-total">0</strong><span class="stat-hint">toutes les tâches</span></article>
+          <article class="stat-card"><span class="stat-label">À faire</span><strong id="stat-todo">0</strong><span class="stat-hint">en attente</span></article>
+          <article class="stat-card"><span class="stat-label">En cours</span><strong id="stat-progress">0</strong><span class="stat-hint">en cours de travail</span></article>
+          <article class="stat-card"><span class="stat-label">Terminées</span><strong id="stat-done">0</strong><span class="stat-hint">bien joué 🎉</span></article>
+        </section>
+
+        <section class="panel" aria-label="Liste des tâches">
+          <div class="toolbar">
+            <label class="search-field">
+              <span aria-hidden="true">🔍</span>
+              <input id="search" type="search" placeholder="Rechercher une tâche…" autocomplete="off" aria-label="Rechercher une tâche" />
+            </label>
+            <select id="filter-status" aria-label="Filtrer par statut">
+              <option value="all">Tous les statuts</option>
+              <option value="todo">À faire</option>
+              <option value="in_progress">En cours</option>
+              <option value="done">Terminée</option>
+            </select>
+            <select id="filter-priority" aria-label="Filtrer par priorité">
+              <option value="all">Toutes priorités</option>
+              <option value="high">Haute</option>
+              <option value="medium">Moyenne</option>
+              <option value="low">Basse</option>
+            </select>
+            <select id="sort" aria-label="Trier les tâches">
+              <option value="created_desc">Plus récentes</option>
+              <option value="created_asc">Plus anciennes</option>
+              <option value="due_asc">Échéance proche</option>
+              <option value="due_desc">Échéance lointaine</option>
+              <option value="priority_desc">Priorité décroissante</option>
+              <option value="title_asc">Titre (A → Z)</option>
+            </select>
+            <button id="reset-filters" class="btn btn-ghost" type="button">Réinitialiser</button>
+          </div>
+
+          <div class="list-header">
+            <h2>Mes tâches</h2>
+            <span id="result-count" class="result-count">0 tâche</span>
+          </div>
+
+          <div id="task-list" class="task-list" aria-live="polite"></div>
+
+          <div id="empty-state" class="empty-state" hidden>
+            <span class="empty-icon" aria-hidden="true">📝</span>
+            <h3 id="empty-title">Aucune tâche pour le moment</h3>
+            <p id="empty-text">Créez votre première tâche pour commencer.</p>
+            <button id="empty-action" class="btn btn-primary" type="button">Créer une tâche</button>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="false"></div>
+
+    <dialog id="task-dialog" class="modal">
+      <form id="task-form" novalidate>
+        <div class="modal-header">
+          <h2 id="dialog-title">Nouvelle tâche</h2>
+          <button id="close-dialog" class="icon-btn" type="button" aria-label="Fermer">✕</button>
+        </div>
+        <div class="modal-body">
+          <label class="field">
+            <span>Titre <em>*</em></span>
+            <input id="field-title" name="title" type="text" maxlength="200" required placeholder="Ex. Préparer la réunion" />
+          </label>
+          <label class="field">
+            <span>Description</span>
+            <textarea id="field-description" name="description" rows="3" maxlength="2000" placeholder="Détails de la tâche…"></textarea>
+          </label>
+          <div class="field-row">
+            <label class="field">
+              <span>Priorité</span>
+              <select id="field-priority" name="priority">
+                <option value="low">Basse</option>
+                <option value="medium">Moyenne</option>
+                <option value="high">Haute</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Statut</span>
+              <select id="field-status" name="status">
+                <option value="todo">À faire</option>
+                <option value="in_progress">En cours</option>
+                <option value="done">Terminée</option>
+              </select>
+            </label>
+          </div>
+          <label class="field">
+            <span>Date d'échéance</span>
+            <input id="field-due" name="due_date" type="date" />
+          </label>
+          <p id="form-error" class="form-error" role="alert" hidden></p>
+        </div>
+        <div class="modal-footer">
+          <button id="cancel-dialog" class="btn btn-ghost" type="button">Annuler</button>
+          <button id="submit-task" class="btn btn-primary" type="submit">Créer la tâche</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="confirm-dialog" class="modal modal-small">
+      <div class="modal-header">
+        <h2>Confirmer la suppression</h2>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-text"></p>
+      </div>
+      <div class="modal-footer">
+        <button id="confirm-cancel" class="btn btn-ghost" type="button">Annuler</button>
+        <button id="confirm-ok" class="btn btn-danger" type="button">Supprimer</button>
+      </div>
+    </dialog>
+
+    <script src="/app.js" defer></script>
+  </body>
+</html>
